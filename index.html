@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Theatre Seats - User</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <h1>Theatre Seat Booking (User)</h1>
+  <div id="info">Loading seats...</div>
+  <div id="seat-grid" class="grid"></div>
+
+  <script>
+    async function fetchSeats(){
+      const res = await fetch('/api/seats');
+      return await res.json();
+    }
+
+    function renderSeats(seats){
+      const grid = document.getElementById('seat-grid');
+      grid.innerHTML = '';
+      seats.forEach(s => {
+        const btn = document.createElement('button');
+        btn.className = 'seat ' + (s.is_booked ? 'booked' : 'available');
+        btn.innerText = s.seat_id;
+        if (s.is_booked) {
+          btn.title = 'Booked by: ' + (s.booked_by || 'unknown');
+          btn.disabled = true;
+        } else {
+          btn.onclick = () => tryBook(s.seat_id);
+        }
+        grid.appendChild(btn);
+      });
+      document.getElementById('info').innerText = `Total: ${seats.length}  —  Available: ${seats.filter(x=>!x.is_booked).length}`;
+    }
+
+    async function tryBook(seat_id){
+      const user_name = prompt(`Your name to book ${seat_id}?`);
+      if (!user_name) return;
+      const res = await fetch('/api/book', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({seat_id, user_name})
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(`Booked ${seat_id} successfully!`);
+        load();
+      } else {
+        alert('Error: ' + (data.error || 'unknown'));
+        load();
+      }
+    }
+
+    async function load(){
+      const seats = await fetchSeats();
+      renderSeats(seats);
+    }
+
+    load();
+    // optional: refresh every 8 seconds to see updates
+    setInterval(load, 8000);
+  </script>
+</body>
+</html>

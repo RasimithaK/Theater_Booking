@@ -1,0 +1,25 @@
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 8px;
+  max-width: 560px;
+}
+.seat {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #999;
+  cursor: pointer;
+  font-weight: bold;
+}
+.seat.available {
+  background: #e6ffe6;
+}
+.seat.booked {
+  background: #ffdede;
+  color: #333;
+}
+.seat.small { padding: 8px; font-size: 14px; text-align:center; }
